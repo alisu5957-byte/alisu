@@ -1,0 +1,1028 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_root"
+    android:layoutDirection="rtl"
+    android:orientation="vertical">
+
+    <!-- Top Header -->
+    <LinearLayout
+        android:id="@+id/topHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_card"
+        android:elevation="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/page_padding"
+        android:paddingVertical="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/title_size"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtWifiStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="الشبكة: بانتظار الواي فاي..."
+                android:textColor="@color/primary_cyan_light"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnToggleSettings"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="الإعدادات"
+            android:textSize="12sp"
+            app:icon="@drawable/ic_settings"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconSize="16dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/contentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:padding="@dimen/page_padding">
+
+        <!-- Start Pane (Preview + Camera Controls, expands smoothly on tablets) -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1.15"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <!-- Source Selector (ESP32-CAM vs Phone Camera) -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/toggleSource"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                app:checkedButton="@id/btnSourceEsp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSourceEsp"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="ESP32-CAM"
+                    android:textSize="12sp"
+                    app:icon="@drawable/ic_wifi"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSourcePhone"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="كاميرا الهاتف"
+                    android:textSize="12sp"
+                    app:icon="@drawable/ic_camera"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Live Video / Result Preview -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="210dp"
+                android:layout_marginBottom="8dp"
+                app:cardBackgroundColor="#060A12"
+                app:cardCornerRadius="@dimen/card_radius"
+                app:strokeColor="@color/stroke_subtle"
+                app:strokeWidth="1dp">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/imgPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="معاينة الكاميرا"
+                        android:scaleType="fitCenter" />
+
+                    <TextView
+                        android:id="@+id/txtPreviewPlaceholder"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:lineSpacingExtra="4dp"
+                        android:padding="20dp"
+                        android:text="اختر المصدر (ESP32-CAM أو كاميرا الهاتف)\nثم اضغط «تشغيل الكاميرا» أو افحص صورة من المعرض"
+                        android:textColor="@color/text_muted"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/txtStreamBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|start"
+                        android:layout_margin="10dp"
+                        android:background="@drawable/bg_badge_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="متوقف"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/txtLedBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:layout_margin="10dp"
+                        android:background="@drawable/bg_badge_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="LED: OFF"
+                        android:textColor="@color/primary_cyan_light"
+                        android:textSize="11sp" />
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Primary Camera Action Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStreamToggle"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/btn_height"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1.35"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="تشغيل الكاميرا"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/primary_cyan"
+                    app:icon="@drawable/ic_play"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="18dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPickImage"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/btn_height"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="فحص صورة"
+                    app:icon="@drawable/ic_gallery"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="17dp" />
+            </LinearLayout>
+
+            <!-- Phone Camera Controls (Flip + Torch) -->
+            <LinearLayout
+                android:id="@+id/rowPhoneControls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFlipCamera"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="تبديل أمامية/خلفية"
+                    android:textSize="12sp"
+                    app:icon="@drawable/ic_flip"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTorch"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="فلاش الهاتف: إيقاف"
+                    android:textSize="12sp"
+                    app:icon="@drawable/ic_flash"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp" />
+            </LinearLayout>
+
+            <!-- ESP32 LED Quick Row -->
+            <LinearLayout
+                android:id="@+id/rowLedControls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLedWhite"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="ضوء أبيض"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLedUv"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginHorizontal="2dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="ضوء UV"
+                    android:textColor="#C4B5FD"
+                    android:textSize="11sp"
+                    app:strokeColor="@color/accent_uv" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLedOff"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="إطفاء"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- End Pane (Stages, Results, UV Calibration) -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.95"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <!-- Collapsible Connection Settings Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSettings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/bg_card"
+                app:cardCornerRadius="@dimen/card_radius"
+                app:strokeColor="@color/stroke_subtle"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="إعدادات اتصال ESP32-CAM"
+                        android:textColor="@color/primary_cyan_light"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:hint="عنوان ESP32">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtEspUrl"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textUri"
+                            android:text="http://192.168.4.1"
+                            android:textDirection="ltr" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:hint="رابط بث الفيديو (MJPEG)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtStreamUrl"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textUri"
+                            android:text="http://192.168.4.1:81/stream"
+                            android:textDirection="ltr" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:text="دقة كاميرا ESP32"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnResQvga"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="36dp"
+                            android:layout_marginEnd="4dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="QVGA"
+                            android:textSize="11sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnResVga"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="36dp"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="VGA"
+                            android:textSize="11sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnResSvga"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="SVGA"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchAutoLed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:checked="true"
+                        android:text="تبديل إضاءة ESP32 تلقائياً عند استخدام بث ESP32"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 3-Step Guided Workflow Strip -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/step1Badge"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_step_active"
+                    android:gravity="center"
+                    android:text="1. فحص الأمراض"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="4dp"
+                    android:text="←"
+                    android:textColor="@color/text_muted"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/step2Badge"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_weight="0.85"
+                    android:background="@drawable/bg_step_idle"
+                    android:gravity="center"
+                    android:text="2. التعقيم"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="4dp"
+                    android:text="←"
+                    android:textColor="@color/text_muted"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/step3Badge"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_step_idle"
+                    android:gravity="center"
+                    android:text="3. قياس UV"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Stage Selector Tabs -->
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabStages"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_card_rounded"
+                app:tabIndicatorColor="@color/primary_cyan_light"
+                app:tabIndicatorHeight="3dp"
+                app:tabSelectedTextColor="@color/text_primary"
+                app:tabTextColor="@color/text_muted">
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="كشف الأمراض (AI)" />
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="نسبة التعقيم (UV)" />
+            </com.google.android.material.tabs.TabLayout>
+
+            <!-- ==================== STAGE 1 PANEL ==================== -->
+            <LinearLayout
+                android:id="@+id/panelStage1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Disease Decision Banner -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStage1Result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/status_idle_bg"
+                    app:cardCornerRadius="@dimen/card_radius"
+                    app:strokeColor="@color/status_idle"
+                    app:strokeWidth="1.5dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:id="@+id/txtStage1Headline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="بانتظار بدء الفحص..."
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/headline_size"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txtStage1Detail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center"
+                            android:text="ضع اليد تحت الضوء الأبيض ثم اضغط فحص"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStage1Live"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/btn_height"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1.25"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="بدء الفحص الحي"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/status_healthy"
+                        app:icon="@drawable/ic_play"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="17dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStage1Snap"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/btn_height"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="فحص لقطة" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStage1PickPhoto"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginBottom="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="فحص صورة أمراض جلدية من المعرض"
+                    android:textSize="12sp"
+                    app:icon="@drawable/ic_gallery"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp" />
+
+                <!-- Model & AI Settings Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/bg_card"
+                    app:cardCornerRadius="@dimen/card_radius"
+                    app:strokeColor="@color/stroke_subtle"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:id="@+id/txtModelStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:text="النموذج: غير محمّل — اضغط استيراد veritaderm.onnx"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnImportModel"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginBottom="8dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="استيراد نموذج veritaderm.onnx"
+                            android:textSize="12sp"
+                            app:icon="@drawable/ic_upload"
+                            app:iconGravity="textStart"
+                            app:iconPadding="6dp"
+                            app:iconSize="16dp" />
+
+                        <TextView
+                            android:id="@+id/txtConfLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="عتبة الثقة (Confidence): 35%"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderConf"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="5"
+                            android:value="35"
+                            android:valueFrom="10"
+                            android:valueTo="90" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchSound"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="تنبيه صوتي عند اكتشاف مرض جلدي"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStage1Save"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="حفظ ومشاركة"
+                        app:icon="@drawable/ic_save"
+                        app:iconGravity="textStart"
+                        app:iconPadding="5dp"
+                        app:iconSize="16dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGoStage2"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1.25"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="التالي: التعقيم وUV ←"
+                        app:backgroundTint="@color/accent_uv" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ==================== STAGE 2 PANEL ==================== -->
+            <LinearLayout
+                android:id="@+id/panelStage2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- UV Result Banner + Progress Bar -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStage2Result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/status_idle_bg"
+                    app:cardCornerRadius="@dimen/card_radius"
+                    app:strokeColor="@color/accent_uv"
+                    app:strokeWidth="1.5dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:id="@+id/txtUvHeadline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--.-%"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/uv_score_size"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progressUv"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:layout_marginBottom="6dp"
+                            android:max="100"
+                            android:progress="0"
+                            app:indicatorColor="@color/accent_uv"
+                            app:trackColor="#1E293B"
+                            app:trackCornerRadius="999dp"
+                            app:trackThickness="8dp" />
+
+                        <TextView
+                            android:id="@+id/txtUvDetail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="التقط لقطة تحت ضوء UV أو اختر صورة تعقيم من المعرض"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Primary UV Actions -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnUvCapture"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/btn_height"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1.3"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="التقاط وتحليل UV"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/accent_uv"
+                        app:icon="@drawable/ic_camera"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="17dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnUvResumeLive"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/btn_height"
+                        android:layout_weight="0.95"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="إعادة البث"
+                        app:icon="@drawable/ic_refresh"
+                        app:iconGravity="textStart"
+                        app:iconPadding="5dp"
+                        app:iconSize="16dp" />
+                </LinearLayout>
+
+                <!-- Dedicated UV Gallery Photo Button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnUvPickPhoto"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginBottom="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="فحص صورة تعقيم (UV) من المعرض"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#241B47"
+                    app:icon="@drawable/ic_gallery"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="17dp" />
+
+                <!-- Compare & Save Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnUvCompare"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="عرض الأصل"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_compare"
+                        app:iconGravity="textStart"
+                        app:iconPadding="5dp"
+                        app:iconSize="15dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnUvSave"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1.2"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="حفظ ومشاركة التقرير"
+                        android:textSize="12sp"
+                        app:icon="@drawable/ic_save"
+                        app:iconGravity="textStart"
+                        app:iconPadding="5dp"
+                        app:iconSize="15dp" />
+                </LinearLayout>
+
+                <!-- Glow Mask Preview -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardGlowMask"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="#060A12"
+                    app:cardCornerRadius="12dp"
+                    app:strokeColor="@color/stroke_subtle"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:text="قناع المادة الفلورية المتوهجة (Glow Mask)"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11sp" />
+
+                        <ImageView
+                            android:id="@+id/imgGlowMask"
+                            android:layout_width="match_parent"
+                            android:layout_height="150dp"
+                            android:contentDescription="قناع التوهج"
+                            android:scaleType="fitCenter" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Collapsible HSV Calibration Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/bg_card"
+                    app:cardCornerRadius="@dimen/card_radius"
+                    app:strokeColor="@color/stroke_subtle"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleCalib"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:gravity="center_vertical|start"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="معايرة HSV المتقدمة (إظهار ▾)"
+                            android:textColor="@color/primary_cyan_light"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:icon="@drawable/ic_tune"
+                            app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconSize="18dp"
+                            app:iconTint="@color/primary_cyan_light" />
+
+                        <LinearLayout
+                            android:id="@+id/panelCalibBody"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="4dp"
+                            android:paddingTop="6dp"
+                            android:visibility="gone">
+
+                            <TextView android:id="@+id/lblHMin" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="H Min: 30" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slHMin" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="30" android:valueFrom="0" android:valueTo="179" />
+
+                            <TextView android:id="@+id/lblHMax" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="H Max: 65" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slHMax" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="65" android:valueFrom="0" android:valueTo="179" />
+
+                            <TextView android:id="@+id/lblSMin" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="S Min: 30" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slSMin" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="30" android:valueFrom="0" android:valueTo="255" />
+
+                            <TextView android:id="@+id/lblSMax" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="S Max: 255" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slSMax" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="255" android:valueFrom="0" android:valueTo="255" />
+
+                            <TextView android:id="@+id/lblVMin" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="V Min: 150" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slVMin" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="150" android:valueFrom="0" android:valueTo="255" />
+
+                            <TextView android:id="@+id/lblVMax" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="V Max: 255" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slVMax" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="255" android:valueFrom="0" android:valueTo="255" />
+
+                            <TextView android:id="@+id/lblHandV" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hand V Min: 140" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slHandV" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="140" android:valueFrom="0" android:valueTo="255" />
+
+                            <TextView android:id="@+id/lblHandMargin" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hand Margin: 25" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slHandMargin" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="25" android:valueFrom="0" android:valueTo="80" />
+
+                            <TextView android:id="@+id/lblHandGrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hand Grow (px): 25" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slHandGrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1" android:value="25" android:valueFrom="1" android:valueTo="60" />
+
+                            <TextView android:id="@+id/lblPassThr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عتبة نجاح التعقيم: 80%" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                            <com.google.android.material.slider.Slider android:id="@+id/slPassThr" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="5" android:value="80" android:valueFrom="20" android:valueTo="100" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnSaveCalib"
+                                    style="@style/Widget.Material3.Button.TonalButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="38dp"
+                                    android:layout_marginEnd="6dp"
+                                    android:layout_weight="1"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:text="حفظ المعايرة"
+                                    android:textSize="12sp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnResetCalib"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="38dp"
+                                    android:layout_weight="1"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:text="استعادة الافتراضي"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</LinearLayout>

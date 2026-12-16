@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="page_padding">12dp</dimen>
+    <dimen name="card_radius">16dp</dimen>
+    <dimen name="preview_height">260dp</dimen>
+    <dimen name="btn_height">44dp</dimen>
+    <dimen name="title_size">17sp</dimen>
+    <dimen name="headline_size">17sp</dimen>
+    <dimen name="uv_score_size">34sp</dimen>
+</resources>

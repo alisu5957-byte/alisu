@@ -12,7 +12,7 @@ def main() -> None:
     parser.add_argument("--weights", default="veritaderm.pt", help="Path to veritaderm.pt")
     parser.add_argument(
         "--out",
-        default="app/src/main/assets/veritaderm.onnx",
+        default="veritaderm.onnx",
         help="Destination path for veritaderm.onnx",
     )
     parser.add_argument("--imgsz", type=int, default=640, help="Input image size (default: 640)")
@@ -51,7 +51,7 @@ def main() -> None:
 
     size_mb = out_path.stat().st_size / (1024 * 1024)
     print(f"DONE: {out_path} ({size_mb:.2f} MB)")
-    print("انسخ هذا الملف إلى هاتفك ثم اضغط «استيراد نموذج (.onnx)» داخل التطبيق.")
+    print("انسخ هذا الملف إلى هاتفك ثم اضغط «استيراد نموذج veritaderm.onnx» داخل التطبيق.")
 
 
 if __name__ == "__main__":
